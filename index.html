@@ -11,7 +11,7 @@
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
-/* 글씨 크기(1·2·3단계) — 화면을 그리기 전에 이 기기에서 지난번 고른 크기를 적용 */
+/* 글씨 크기 — 버튼은 없앴다. 프린세스에서 고른 크기(book.fs, 같은 주소라 같이 씀)가 있으면 화면을 그리기 전에 따른다 */
 try { const f = localStorage.getItem('book.fs'); if (f === '2' || f === '3') document.documentElement.dataset.fs = f; } catch (e) { /* storage unavailable */ }
 </script>
 <script>
@@ -2551,62 +2551,73 @@ const AUTHORS = {
 <style>
 /* Layout: a reading-room page — centered library banner, sticky catalogue search, a shelf of year spines over catalogue cards, three-tab bar fixed at the bottom */
 :root {
-  --bg: #F2EEE6;          /* 종이 */
-  --card: #FCFAF6;
-  --fold: #EFEAE1;        /* 접는 줄 */
-  --text: #2B2722;
-  --muted: #6B6256;
-  --line: #DDD5C7;
-  --shelf: #C8BCA8;       /* 선반·책등 테두리 */
-  --spine: #E7E0D3;
-  --spine-2: #DDD5C6;
-  --accent: #0D6B6B;      /* 도서관 녹색 잉크 */
-  --accent-soft: #DCE9E4;
-  --accent-line: rgba(13, 107, 107, .28);
-  --shadow: rgba(70, 55, 30, .22);
+  /* 테마: 와인 — 아이보리 종이에 버건디, 금색 책갈피 끈 */
+  --bg: #F7F2EE;          /* 종이 */
+  --card: #FFFCFA;
+  --fold: #FBF6F2;        /* 접는 줄 */
+  --text: #2B2124;
+  --muted: #7A6A6E;
+  --line: #E8DDD7;
+  --shelf: #CDB9B0;       /* 선반·책등 테두리 */
+  --spine: #F1E7E1;
+  --spine-2: #E9DCD5;
+  --accent: #7D2638;      /* 버건디 */
+  --accent-soft: #F4E4E7;
+  --accent-line: rgba(125, 38, 56, .28);
+  --shadow: rgba(80, 30, 40, .18);
   --on-accent: #FFFFFF;
+  --band: #5E1C2A;        /* 맨 위 띠 */
+  --on-band: #F8EEE7;
+  --gold: #C9A15E;        /* 책갈피 끈 */
   --font: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --serif: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", serif;   /* 제목·책 제목·큰 숫자 */
   --fs-xl: 24px;           /* 글자 크기는 네 단계만: 화면 제목·큰 숫자 */
   --fs-l: 18px;            /* 소제목 */
   --fs-m: 16px;            /* 본문 */
   --fs-s: 14px;            /* 보조 글 */
   --tabbar-h: 56px;
 }
-/* 글씨 크기 버튼 2·3단계: 네 단계를 모두 1px·2px씩 키움 */
+/* 프린세스에서 글씨 2·3단계를 골랐으면 네 단계를 모두 1px·2px씩 키움 */
 :root[data-fs="2"] { --fs-xl: 25px; --fs-l: 19px; --fs-m: 17px; --fs-s: 15px; }
 :root[data-fs="3"] { --fs-xl: 26px; --fs-l: 20px; --fs-m: 18px; --fs-s: 16px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121517;
-    --card: #1A1E20;
-    --fold: #22272A;
-    --text: #ECE7DE;
-    --muted: #A69E92;
-    --line: #31373B;
-    --shelf: #4A4F52;
-    --spine: #262B2E;
-    --spine-2: #2D3336;
-    --accent: #5DB8B4;
-    --accent-soft: #163634; --accent-line: rgba(93, 184, 180, .32);
+    --bg: #161213;
+    --card: #1F191B;
+    --fold: #241D20;
+    --text: #EFE6E2;
+    --muted: #A99A9D;
+    --line: #382E31;
+    --shelf: #54474B;
+    --spine: #2A2225;
+    --spine-2: #322829;
+    --accent: #D88A98;
+    --accent-soft: #3A2228; --accent-line: rgba(216, 138, 152, .32);
     --shadow: rgba(0, 0, 0, .5);
-    --on-accent: #0B2524;
+    --on-accent: #2A0E15;
+    --band: #2A1218;
+    --on-band: #F3E6E1;
+    --gold: #B8924F;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121517;
-  --card: #1A1E20;
-  --fold: #22272A;
-  --text: #ECE7DE;
-  --muted: #A69E92;
-  --line: #31373B;
-  --shelf: #4A4F52;
-  --spine: #262B2E;
-  --spine-2: #2D3336;
-  --accent: #5DB8B4;
-  --accent-soft: #163634; --accent-line: rgba(93, 184, 180, .32);
+  --bg: #161213;
+  --card: #1F191B;
+  --fold: #241D20;
+  --text: #EFE6E2;
+  --muted: #A99A9D;
+  --line: #382E31;
+  --shelf: #54474B;
+  --spine: #2A2225;
+  --spine-2: #322829;
+  --accent: #D88A98;
+  --accent-soft: #3A2228; --accent-line: rgba(216, 138, 152, .32);
   --shadow: rgba(0, 0, 0, .5);
-  --on-accent: #0B2524;
+  --on-accent: #2A0E15;
+  --band: #2A1218;
+  --on-band: #F3E6E1;
+  --gold: #B8924F;
   color-scheme: dark;
 }
 
@@ -2637,66 +2648,34 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Banner */
+/* Banner — 테마 색 띠 위에 명조 제목, 오른쪽에 금색 책갈피 끈 */
 .banner {
-  padding-block: 22px 2px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  text-align: center;
+  background: var(--band);
+  color: var(--on-band);
+  padding-block: 20px 18px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
 }
-.banner-in { width: min(100%, 560px); margin: 0 auto; }
-/* 글씨 크기 버튼 — 오른쪽 위, 버튼 자체 크기는 고정 */
-.fs-ctl { display: flex; justify-content: flex-end; margin: -14px 0 4px; }
-.fs-ctl button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  height: 32px;
-  padding: 0 4px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--muted);
-  font-weight: 700;
-  line-height: 1;
-}
-.fs-ctl button + button { margin-left: -1px; }
-.fs-ctl button:first-child { border-radius: 8px 0 0 8px; }
-.fs-ctl button:last-child { border-radius: 0 8px 8px 0; }
-.fs-ctl { --fs-s: 14px; --fs-m: 16px; --fs-l: 18px; }   /* 버튼 글씨는 단계와 상관없이 고정 */
-.fs-ctl [data-fs="1"] { font-size: var(--fs-s); }
-.fs-ctl [data-fs="2"] { font-size: var(--fs-m); }
-.fs-ctl [data-fs="3"] { font-size: var(--fs-l); }
-.fs-ctl [aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.banner-in { position: relative; width: min(100%, 560px); margin: 0 auto; }
 .banner-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
   margin: 0;
+  font-family: var(--serif);
   font-size: var(--fs-xl);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.04em;
 }
-.banner-title::before,
-.banner-title::after {
-  content: "";
-  flex: 0 1 40px;
-  height: 0;
-  border-top: 3px double var(--shelf);
+.ribbon {
+  position: absolute;
+  top: -20px;
+  right: 4px;
+  width: 16px;
+  height: 46px;
+  background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
 }
-/* Catalogue search */
-.top {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 5;
-  background: var(--bg);
-  padding-block: 12px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.search-box { position: relative; width: min(100%, 560px); margin: 0 auto; }
+/* 책 찾기 — 통계 화면 맨 위 */
+.search-box { position: relative; margin: 4px 0 16px; }
 .search-box svg.i {
   position: absolute;
   top: 50%;
@@ -2740,14 +2719,46 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .wrap {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom, 0px));
+  padding-block: 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom, 0px));
 }
 .view { width: min(100%, 560px); margin: 0 auto; }
-.section-title { margin: 24px 2px 8px; font-size: var(--fs-l); font-weight: 700; line-height: 1.4; }
-.view > .section-title:first-child { margin-top: 4px; }
+.section-title { margin: 24px 2px 8px; font-family: var(--serif); font-size: var(--fs-l); font-weight: 700; line-height: 1.4; }
 .result-line { margin: 0 2px 12px; color: var(--muted); font-size: var(--fs-s); }
-#wish-list > .section-title:first-child { margin-top: 0; }
-.gn { margin-left: 6px; color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }   /* 분류 제목 옆 권수 */
+.gn { margin-left: 6px; color: var(--muted); font-family: var(--font); font-size: var(--fs-s); font-weight: 500; font-variant-numeric: tabular-nums; }   /* 분류 제목 옆 권수 */
+
+/* 읽고 싶은 책 분류 탭 — 가로로 넘기는 칩. 스크롤해도 위에 붙어 있음 */
+.chips {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: -16px -16px 0;
+  padding: 14px 16px 12px;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.chip .cn { margin-left: 5px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip[aria-selected="true"] .cn { color: inherit; opacity: .8; }
+.wish-group:first-child > .section-title { margin-top: 10px; }
+#wish-list.one .section-title { display: none; }   /* 분류 하나만 볼 때는 칩이 제목 */
+#wish-list.one .card { margin-top: 4px; }
 
 /* Year shelf — 책등 위쪽에 연도, 아래쪽 실선 아래에 권수 숫자 */
 .shelf {
@@ -2903,7 +2914,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   font-variant-numeric: tabular-nums;
 }
 .head { position: relative; min-width: 0; }
-.t { margin: 0; font-size: var(--fs-m); font-weight: 700; line-height: 1.45; }
+.t { margin: 0; font-family: var(--serif); font-size: var(--fs-m); font-weight: 700; line-height: 1.45; }
 .a { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.5; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -2962,8 +2973,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 }
 .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; }
 .tile + .tile { border-left: 1px solid var(--line); }
-.tile-n { font-size: var(--fs-xl); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.tile-n small { margin-left: 2px; color: var(--muted); font-size: var(--fs-s); font-weight: 700; }
+.tile-n { font-family: var(--serif); font-size: var(--fs-xl); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tile-n small { margin-left: 2px; color: var(--muted); font-family: var(--font); font-size: var(--fs-s); font-weight: 700; }
 .tile-l { color: var(--muted); font-size: var(--fs-s); }
 .table-wrap {
   overflow-x: auto;
@@ -3030,12 +3041,27 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   font-size: var(--fs-s);
   font-weight: 700;
 }
+.tab { position: relative; }
 .tab[aria-selected="true"] { color: var(--accent); }
+.tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
 .data-error { margin: 0 auto 16px; padding: 14px 16px; width: min(100%, 560px); border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft); }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 </head>
@@ -3044,27 +3070,15 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
 
 <header class="banner">
   <div class="banner-in">
-    <div class="fs-ctl" role="group" aria-label="글씨 크기">
-      <button type="button" data-fs="1" aria-label="글씨 1단계" aria-pressed="true">가</button>
-      <button type="button" data-fs="2" aria-label="글씨 2단계" aria-pressed="false">가</button>
-      <button type="button" data-fs="3" aria-label="글씨 3단계" aria-pressed="false">가</button>
-    </div>
     <h1 class="banner-title">나의 책장</h1>
+    <span class="ribbon" aria-hidden="true"></span>
   </div>
 </header>
-
-<div class="top">
-  <div class="search-box">
-    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-    <input class="search" id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="책 제목·저자·연도로 찾기" aria-label="책 제목, 저자, 연도로 찾기">
-    <button class="clear" id="clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
-  </div>
-</div>
 
 <main class="wrap">
   <p class="data-error" id="data-error" hidden>책 데이터를 읽지 못했습니다. 파일 맨 위 ‘책 데이터’ 칸에 빠진 쉼표나 따옴표가 없는지 확인해 주세요.</p>
   <section class="view" id="view-wish" aria-label="읽고 싶은 책">
-    <p class="result-line" id="wish-desc"></p>
+    <nav class="chips" id="wish-chips" role="tablist" aria-label="분류"></nav>
     <div id="wish-list"></div>
   </section>
 
@@ -3074,28 +3088,34 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   </section>
 
   <section class="view" id="view-stats" aria-label="통계" hidden>
-    <div class="tiles" id="tiles"></div>
-    <h2 class="section-title">연도별 권수</h2>
-    <div class="table-wrap">
-      <table class="t-year">
-        <thead><tr><th scope="col">연도</th><th scope="col">권수</th></tr></thead>
-        <tbody id="year-rows"></tbody>
-      </table>
+    <div class="search-box">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input class="search" id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="책 찾기" aria-label="책 찾기">
+      <button class="clear" id="clear" type="button" aria-label="찾는 글자 지우기" hidden>✕</button>
     </div>
-    <h2 class="section-title">두 권 이상 읽은 저자</h2>
-    <div class="table-wrap">
-      <table class="t-author">
-        <thead><tr><th scope="col">저자</th><th scope="col" class="num">권</th><th scope="col">책</th></tr></thead>
-        <tbody id="author-rows"></tbody>
-      </table>
+    <div id="stats-main">
+      <div class="tiles" id="tiles"></div>
+      <h2 class="section-title">연도별 권수</h2>
+      <div class="table-wrap">
+        <table class="t-year">
+          <thead><tr><th scope="col">연도</th><th scope="col">권수</th></tr></thead>
+          <tbody id="year-rows"></tbody>
+        </table>
+      </div>
+      <h2 class="section-title">두 권 이상 읽은 저자</h2>
+      <div class="table-wrap">
+        <table class="t-author">
+          <thead><tr><th scope="col">저자</th><th scope="col" class="num">권</th><th scope="col">책</th></tr></thead>
+          <tbody id="author-rows"></tbody>
+        </table>
+      </div>
     </div>
-  </section>
-
-  <section class="view" id="view-search" aria-label="검색 결과" hidden>
-    <p class="result-line" id="search-desc" aria-live="polite"></p>
-    <div class="card list" id="search-list"></div>
-    <h2 class="section-title" id="search-wish-title" hidden>읽고 싶은 책</h2>
-    <div class="card list" id="search-wish" hidden></div>
+    <div id="search-out" hidden>
+      <p class="result-line" id="search-desc" aria-live="polite"></p>
+      <div class="card list" id="search-list"></div>
+      <h2 class="section-title" id="search-wish-title" hidden>읽고 싶은 책</h2>
+      <div class="card list" id="search-wish" hidden></div>
+    </div>
   </section>
 </main>
 
@@ -3193,7 +3213,8 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
       groups.get(k).push(Object.assign(prep(title, true), { group: k }));
     });
     const wish = [...groups.values()].flat();
-    wish.forEach((x, i) => { Object.assign(x, { id: 'w' + (i + 1), n: i + 1, year: 0, label: '' }); });
+    wish.forEach((x, i) => { Object.assign(x, { id: 'w' + (i + 1), year: 0, label: '' }); });
+    groups.forEach((l) => l.forEach((x, i) => { x.n = i + 1; }));   // 번호는 분류마다 1부터
 
     // 함께 보기: 같은 작가의 다른 책
     const all = read.concat(wish);
@@ -3266,12 +3287,15 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
       return `<details class="${cls}" id="${b.id}" data-h="${esc(hay)}"><summary>${b.wish ? date : ''}${cover}${head}${b.wish ? '' : date}</summary><div class="body">${body}</div></details>`;
     }
 
-    // 읽고 싶은 책: 분류마다 제목과 권수, 그 아래 목록
-    document.getElementById('wish-desc').textContent = `읽고 싶은 책 ${wish.length}권`;
+    // 읽고 싶은 책: 위에 분류 칩(전체 + 분류마다 권수), 아래에 분류마다 제목과 목록
+    const chip = (g, label, n) => `<button class="chip" type="button" role="tab" data-g="${esc(g)}" aria-selected="false">`
+      + `${esc(label)}<span class="cn">${n}</span></button>`;
+    document.getElementById('wish-chips').innerHTML = wish.length
+      ? chip('', '전체', wish.length) + [...groups].map(([g, l]) => chip(g, g, l.length)).join('') : '';
     document.getElementById('wish-list').innerHTML = wish.length
-      ? [...groups].map(([g, l]) => `<h2 class="section-title">${esc(g)}<span class="gn">${l.length}</span></h2>`
-        + `<div class="card list">${l.map((x) => row(x)).join('')}</div>`).join('')
-      : '<div class="card"><p class="empty">읽고 싶은 책을 추가해 주세요.</p></div>';
+      ? [...groups].map(([g, l]) => `<section class="wish-group" data-g="${esc(g)}"><h2 class="section-title">${esc(g)}<span class="gn">${l.length}</span></h2>`
+        + `<div class="card list">${l.map((x) => row(x)).join('')}</div></section>`).join('')
+      : '<div class="card"><p class="empty">읽고 싶은 책 없음</p></div>';
 
     // 읽은 책: 연도 책등과 연도별 목록 (해마다 1월부터)
     const yearsList = [...new Set(read.map((b) => b.year))].sort((p, q) => p - q);
@@ -3319,36 +3343,32 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     wish: document.getElementById('view-wish'),
     list: document.getElementById('view-list'),
     stats: document.getElementById('view-stats'),
-    search: document.getElementById('view-search'),
   };
+  const statsMain = document.getElementById('stats-main');
+  const searchOut = document.getElementById('search-out');
+  const wishList = document.getElementById('wish-list');
   const tabs = Array.from(document.querySelectorAll('.tab'));
   const ytabs = Array.from(document.querySelectorAll('.ytab'));
   const panels = Array.from(document.querySelectorAll('.year-panel'));
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const wishGroups = Array.from(document.querySelectorAll('.wish-group'));
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const norm = (s) => (s || '').toLowerCase().replace(/[\s·・,.:;'"“”‘’<>()\[\]!?~\-–—_\/『』「」]/g, '');
   const books = Array.from(document.querySelectorAll('.year-panel .book'));
   const wishes = Array.from(document.querySelectorAll('#wish-list .book'));
   books.concat(wishes).forEach((el) => { el._h = norm(el.dataset.h); });
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } };
 
   let current = 'wish';   // 언제나 읽고 싶은 책부터
   const selected = ytabs.find((t) => t.getAttribute('aria-selected') === 'true');
   let year = selected ? selected.dataset.year : '';
-  let searching = false;
-  let savedY = 0;
+  let group = '';         // '' = 전체
   try {
     const y = localStorage.getItem('book.year');
     if (y && ytabs.some((t) => t.dataset.year === y)) year = y;
+    const g = localStorage.getItem('mybook.wish');   // 읽고 싶은 책에서 마지막으로 고른 분류 (이 페이지만 씀)
+    if (g && chips.some((c) => c.dataset.g === g)) group = g;
   } catch (e) { /* storage unavailable */ }
-
-  // 글씨 크기: 1(본문 16px)·2(17px)·3(18px). 고른 크기는 이 기기에 기억
-  const fsBtns = Array.from(document.querySelectorAll('.fs-ctl button'));
-  function setFs(f, save) {
-    if (f === '1') delete document.documentElement.dataset.fs;
-    else document.documentElement.dataset.fs = f;
-    fsBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fs === f)));
-    if (save) { try { localStorage.setItem('book.fs', f); } catch (e) { /* storage unavailable */ } }
-  }
-  setFs(document.documentElement.dataset.fs || '1', false);
 
   function show(name) {
     Object.keys(views).forEach((key) => { views[key].hidden = key !== name; });
@@ -3361,7 +3381,14 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     year = y;
     ytabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.year === y)));
     panels.forEach((p) => { p.hidden = p.dataset.year !== y; });
-    try { localStorage.setItem('book.year', y); } catch (e) { /* storage unavailable */ }
+    store('book.year', y);
+  }
+  function selectGroup(g) {
+    group = g;
+    chips.forEach((c) => c.setAttribute('aria-selected', String(c.dataset.g === g)));
+    wishGroups.forEach((s) => { s.hidden = g !== '' && s.dataset.g !== g; });
+    wishList.classList.toggle('one', g !== '');
+    store('mybook.wish', g);
   }
   function copyRow(el) {
     const c = el.cloneNode(true);
@@ -3370,18 +3397,17 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     if (c.id) { c.dataset.ref = c.id; c.removeAttribute('id'); }
     return c;
   }
-  function leaveSearch(restore) {
-    if (!searching) return;
-    searching = false;
-    show(current);
-    if (restore) window.scrollTo(0, savedY);
+  function clearSearch() {
+    q.value = '';
+    clearBtn.hidden = true;
+    statsMain.hidden = false;
+    searchOut.hidden = true;
   }
   function runSearch() {
     const raw = q.value.trim();
     clearBtn.hidden = !q.value;
     const tokens = raw.split(/\s+/).map(norm).filter(Boolean);
-    if (!tokens.length) { leaveSearch(true); return; }
-    if (!searching) { savedY = window.scrollY; searching = true; }
+    if (!tokens.length) { statsMain.hidden = false; searchOut.hidden = true; return; }
     const hit = (el) => tokens.every((tk) => el._h.includes(tk));
     const found = books.filter(hit);
     const foundW = wishes.filter(hit);
@@ -3393,7 +3419,7 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
       } else {
         const p = document.createElement('p');
         p.className = 'empty';
-        p.textContent = '찾는 책이 없음. 제목 일부나 저자 이름으로 다시 찾기.';
+        p.textContent = '찾는 책 없음';
         list.replaceChildren(p);
       }
     } else {
@@ -3407,20 +3433,20 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     wl.hidden = !foundW.length;
     document.getElementById('search-desc').textContent =
       '‘' + raw + '’ 읽은 책 ' + found.length + '권' + (foundW.length ? ' · 읽고 싶은 책 ' + foundW.length + '권' : '');
-    show('search');
-    window.scrollTo(0, 0);
+    statsMain.hidden = true;
+    searchOut.hidden = false;
   }
   function jump(id) {
     const el = document.getElementById(id);
     if (!el) return;
-    q.value = '';
-    clearBtn.hidden = true;
-    searching = false;
+    clearSearch();
     const target = el.closest('#view-wish') ? 'wish' : 'list';
     selectTab(target);
     show(target);
     const panel = el.closest('.year-panel');
     if (panel) selectYear(panel.dataset.year);
+    const wg = el.closest('.wish-group');
+    if (wg && wg.hidden) selectGroup(wg.dataset.g);
     if ('open' in el) el.open = true;
     el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
     el.classList.remove('flash');
@@ -3431,25 +3457,29 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   }
 
   document.addEventListener('click', (e) => {
-    const fb = e.target.closest('.fs-ctl button');
-    if (fb) { setFs(fb.dataset.fs, true); return; }
     const j = e.target.closest('[data-jump]');
     if (j) { e.preventDefault(); jump(j.dataset.jump); return; }
     const who = e.target.closest('[data-q]');
-    if (who) { q.value = who.dataset.q; runSearch(); return; }
+    if (who) { q.value = who.dataset.q; runSearch(); window.scrollTo(0, 0); return; }
     const yt = e.target.closest('.ytab');
     if (yt) { selectYear(yt.dataset.year); return; }
+    const ch = e.target.closest('.chip');
+    if (ch) {
+      selectGroup(ch.dataset.g);
+      const bar = ch.parentElement;
+      bar.scrollTo({ left: ch.offsetLeft - (bar.clientWidth - ch.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      const top = views.wish.getBoundingClientRect().top + window.scrollY - 16;
+      if (window.scrollY > top) window.scrollTo(0, top);
+      return;
+    }
     const tab = e.target.closest('.tab');
     if (tab) {
       const name = tab.dataset.view;
-      const wasSearching = searching;
-      q.value = '';
-      clearBtn.hidden = true;
-      searching = false;
-      if (name === current && !wasSearching) {
+      if (name === current) {
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         return;
       }
+      clearSearch();
       selectTab(name);
       show(name);
       window.scrollTo(0, 0);
@@ -3464,6 +3494,9 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   });
 
   selectYear(year);
+  selectGroup(group);
+  const sc = chips.find((c) => c.dataset.g === group);
+  if (sc && sc.offsetLeft + sc.offsetWidth > sc.parentElement.clientWidth) sc.parentElement.scrollLeft = sc.offsetLeft - 16;
   selectTab(current);
   show(current);
 })();
