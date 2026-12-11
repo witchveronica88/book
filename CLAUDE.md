@@ -1,5 +1,10 @@
 # 나의 책장 (개인 독서 기록)
 
+## 이 채팅창
+- 채팅 이름: 📖 book
+- 맡는 것: 북마크(https://bookmark.witchveronica88.workers.dev)의 '기록 › 나의 책장' 링크 — 주소 https://witchveronica88.github.io/book/ , 저장소 witchveronica88/book
+- 이 저장소 일은 이 채팅에서 한다.
+
 `index.html` 한 파일과 `assets/covers/` 표지 그림이 전부다. GitHub Pages로 `https://witchveronica88.github.io/book/` 에 공개되며,
 `main` 브랜치에 올리면 1~2분 뒤 그 주소에 반영된다.
 독서 모임 공용 페이지인 프린세스(`witchveronica88/princess`)와는 별개인 **개인용** 페이지다. 데이터 형식은 프린세스와 같고, 화면은 개인용으로 따로 꾸몄다(아래 ‘디자인 규칙: 화면·테마’).
