@@ -3066,6 +3066,44 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   * { transition: none !important; scroll-behavior: auto !important; }
 }
 .data-error { margin: 0 auto 16px; padding: 12px 16px; width: min(100%, 560px); border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft); }
+
+/* 태블릿·넓은 화면 — 휴대폰(768px 미만)은 그대로.
+   세로(768px~): 폭 720px, 글씨 한 단계 크게. 가로(1000px~): 왼쪽 목록, 오른쪽에 펼친 책 내용 */
+@media (min-width: 768px) {
+  :root:not([data-fs]) { --fs-xl: 21px; --fs-l: 19px; --fs-m: 17px; --fs-s: 15px; --fs-xs: 13px; --fs-xxs: 11px; }
+  .view, .banner-in, .tabbar-inner, .data-error { width: min(100%, 720px); }
+  .book-cover { width: 44px; height: 64px; }
+  .book.has-cover > summary,
+  .book.has-cover > .row { grid-template-columns: 44px minmax(0, 1fr) 14px; }
+  .book.wish.has-cover > summary,
+  .book.wish.has-cover > .row { grid-template-columns: 16px 44px minmax(0, 1fr) 14px; }
+  .book:not(.wish).has-cover > summary { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .facts > div { grid-template-columns: 48px minmax(0, 1fr); }
+}
+@media (min-width: 1000px) {
+  .view, .banner-in, .tabbar-inner, .data-error { width: min(100%, 1120px); }
+  #view-wish > *, #view-list > *, #view-stats .search-box, #search-out { width: 480px; }
+  .book[open] > summary { background: var(--accent-soft); }
+  .book[open] > .body {
+    position: fixed;
+    z-index: 3;
+    top: 88px;
+    left: calc(max(16px, (100% - 1120px) / 2) + 504px);
+    right: max(16px, (100% - 1120px) / 2);
+    max-height: calc(100vh - 88px - var(--tabbar-h) - 16px - env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  #stats-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  #stats-main > .tiles { grid-column: 1 / -1; }
+  #stats-main > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  #stats-main > :nth-child(3) { grid-column: 1; grid-row: 3; }
+  #stats-main > :nth-child(4) { grid-column: 2; grid-row: 2; }
+  #stats-main > :nth-child(5) { grid-column: 2; grid-row: 3; }
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -3504,6 +3542,25 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   if (sc && sc.offsetLeft + sc.offsetWidth > sc.parentElement.clientWidth) sc.parentElement.scrollLeft = sc.offsetLeft - 16;
   selectTab(current);
   show(current);
+
+  /* 가로 태블릿(1000px~): 책 내용이 오른쪽 칸에 뜨므로 한 번에 한 권만 펼치고, 빈 칸이면 첫 책을 펼침 */
+  const wide = window.matchMedia('(min-width: 1000px)');
+  function fillSide() {
+    if (!wide.matches) return;
+    const scope = current === 'stats' ? searchOut : views[current];
+    if (!scope || scope.hidden) return;
+    const vis = [...scope.querySelectorAll('details.book')].filter((d) => d.offsetParent !== null);
+    if (vis.length && !vis.some((d) => d.open)) vis[0].open = true;
+  }
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!wide.matches || !d.open || !d.matches || !d.matches('details.book')) return;
+    document.querySelectorAll('details.book[open]').forEach((o) => { if (o !== d) o.open = false; });
+  }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('.tab, .ytab, .chip, [data-q]')) setTimeout(fillSide); });
+  q.addEventListener('input', () => setTimeout(fillSide));
+  wide.addEventListener('change', fillSide);
+  fillSide();
 })();
 </script>
 
