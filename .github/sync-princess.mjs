@@ -1,13 +1,11 @@
-// 프린세스(독서 모임 페이지)의 책을 이 책장으로 가져온다.
+// 프린세스(독서 모임 페이지)에서 읽은 책만 이 책장으로 가져온다. 읽을 책(UPCOMING)은 가져오지 않는다.
 //   - 프린세스 READ에 있는데 여기 READ에 없는 책 → 같은 모임 날짜로 READ에 넣고, WISH에 있으면 뺀다.
-//   - ‘모임에서 읽을 책’ 분류 → 프린세스 UPCOMING과 같은 책·같은 순서로 맞춘다.
-//   - 여기 없는 책·작가 정보는 프린세스의 BOOKS·AUTHORS 줄을 그대로 옮기고, 표지는 다음 b 번호로 복사한다.
+//   - 새로 넣는 책의 정보·작가 정보가 여기 없으면 프린세스의 BOOKS·AUTHORS 줄을 그대로 옮기고, 표지가 없으면 다음 b 번호로 복사한다.
 // 쓰는 법: 이 저장소 맨 위 폴더에서 node .github/sync-princess.mjs <프린세스 폴더>
 // 바뀐 게 있으면 index.html을 고치고 바뀐 내용을 한 줄로 찍는다. 없으면 아무것도 찍지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const MEETING = '모임에서 읽을 책';
 const princessDir = process.argv[2];
 if (!princessDir) throw new Error('프린세스 폴더를 알려 주세요');
 const bookFile = 'index.html';
@@ -43,13 +41,12 @@ function block(lines, [s, e], name) {
   return null;
 }
 
-const P = load(princessFile, 'UPCOMING, READ, BOOKS, AUTHORS');
+const P = load(princessFile, 'READ, BOOKS, AUTHORS');
 const B = load(bookFile, 'WISH, READ, BOOKS, AUTHORS');
 const pl = P.lines;
 let bl = B.lines;
 
 const pRead = range(pl, 'READ', P.open, P.close);
-const pUp = range(pl, 'UPCOMING', P.open, P.close);
 const pBooks = range(pl, 'BOOKS', P.open, P.close);
 const pAuthors = range(pl, 'AUTHORS', P.open, P.close);
 
@@ -72,35 +69,18 @@ for (let i = pRead[0] + 1; i < pRead[1]; i++) {
   changes.push(`${title} 읽음(${Number(m[1].slice(5, 7))}.${Number(m[1].slice(8))})`);
 }
 
-// 2. 읽고 싶은 책: 다 읽은 책은 빼고, ‘모임에서 읽을 책’은 프린세스 UPCOMING과 같게
+// 2. 읽고 싶은 책: 다 읽은 책은 뺀다
 {
   const [s, e] = range(bl, 'WISH', 0, bl.length);
-  const wish = bl.slice(s + 1, e).map((line) => {
-    const m = /^  \[('(?:[^'\\]|\\.)*'), (.*)\],$/.exec(line);
-    return m ? { line, group: new Function(`return ${m[1]}`)(), title: new Function(`return ${m[2]}`)() } : { line };
+  const added = new Set([...needInfo].map(key));
+  const left = bl.slice(s + 1, e).filter((line) => {
+    const m = /^  \['(?:[^'\\]|\\.)*', (.*)\],$/.exec(line);
+    const title = m && new Function(`return ${m[1]}`)();
+    if (!title || !have.has(key(title))) return true;
+    if (!added.has(key(title))) changes.push(`${title} 읽을 책에서 뺌`);
+    return false;
   });
-  const others = new Set(wish.filter((w) => w.group !== MEETING && w.title).map((w) => key(w.title)));
-  const upcoming = [], now = [];
-  for (let i = pUp[0] + 1; i < pUp[1]; i++) {
-    if (!/^  ['"].*,$/.test(pl[i])) continue;
-    const lit = pl[i].trim().slice(0, -1);   // '제목' 글자 그대로
-    const title = new Function(`return ${lit}`)();
-    if (have.has(key(title)) || others.has(key(title))) continue;
-    upcoming.push(`  ['${MEETING}', ${lit}],`);
-    now.push(key(title));
-    needInfo.add(title);
-  }
-  const firstMeeting = wish.findIndex((w) => w.group === MEETING);
-  const kept = wish.filter((w) => !(w.title && (have.has(key(w.title)) || w.group === MEETING)));
-  const at = firstMeeting < 0 ? kept.length : wish.slice(0, firstMeeting).filter((w) => kept.includes(w)).length;
-  const next = [...kept.slice(0, at).map((w) => w.line), ...upcoming, ...kept.slice(at).map((w) => w.line)];
-  const before = bl.slice(s + 1, e);
-  if (next.join('\n') !== before.join('\n')) {
-    bl.splice(s + 1, e - s - 1, ...next);
-    const was = new Set(wish.filter((w) => w.group === MEETING && !have.has(key(w.title))).map((w) => key(w.title)));
-    if (was.size !== now.length || now.some((t) => !was.has(t))) changes.push('모임에서 읽을 책 맞춤');
-    else if (!changes.length) changes.push('모임에서 읽을 책 순서 맞춤');
-  }
+  bl.splice(s + 1, e - s - 1, ...left);
 }
 
 // 3. 책·작가 정보: 여기 없으면 프린세스 줄을 그대로 맨 아래에 붙인다
