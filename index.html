@@ -2556,7 +2556,7 @@ const AUTHORS = {
   --card: #FFFCFA;
   --fold: #FBF6F2;        /* 접는 줄 */
   --text: #2B2124;
-  --muted: #7A6A6E;
+  --muted: #6C5C60;
   --line: #E8DDD7;
   --shelf: #CDB9B0;       /* 선반·책등 테두리 */
   --spine: #F1E7E1;
@@ -3434,9 +3434,35 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     statsMain.hidden = true;
     searchOut.hidden = false;
   }
+  /* 휴대폰 뒤로 가기: 탭을 바꾸거나 저자 이름을 눌러 찾을 때마다 방문 기록을 한 칸 쌓는다(step).
+     뒤로 가면 앞 화면의 탭·연도·분류·검색어·펼친 줄·스크롤이 그대로 돌아온다(showState) */
+  const rows = () => Array.from((current === 'stats' ? searchOut : views[current]).querySelectorAll('details.book'));
+  function here() {
+    return { view: current, year, group, q: searchOut.hidden ? '' : q.value, open: rows().flatMap((d, i) => (d.open ? [i] : [])), y: window.scrollY };
+  }
+  function saveHere() { try { history.replaceState({ app: here() }, ''); } catch (e) { /* 방문 기록을 못 쓰는 곳 */ } }
+  function step(move) {
+    saveHere();
+    try { history.pushState(null, ''); } catch (e) { /* 방문 기록을 못 쓰는 곳 */ }
+    move();
+    saveHere();
+  }
+  function showState(s) {
+    selectYear(s.year);
+    selectGroup(s.group);
+    clearSearch();
+    selectTab(s.view);
+    show(s.view);
+    if (s.q) { q.value = s.q; runSearch(); }
+    rows().forEach((d, i) => { d.open = s.open.includes(i); });
+    fillSide();
+    window.scrollTo(0, s.y);
+  }
+  window.addEventListener('popstate', (e) => { if (e.state && e.state.app) showState(e.state.app); });
+
   document.addEventListener('click', (e) => {
     const who = e.target.closest('[data-q]');
-    if (who) { q.value = who.dataset.q; runSearch(); window.scrollTo(0, 0); return; }
+    if (who) { step(() => { q.value = who.dataset.q; runSearch(); window.scrollTo(0, 0); }); return; }
     const yt = e.target.closest('.ytab');
     if (yt) { selectYear(yt.dataset.year); return; }
     const ch = e.target.closest('.chip');
@@ -3455,10 +3481,12 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         return;
       }
-      clearSearch();
-      selectTab(name);
-      show(name);
-      window.scrollTo(0, 0);
+      step(() => {
+        clearSearch();
+        selectTab(name);
+        show(name);
+        window.scrollTo(0, 0);
+      });
     }
   });
   clearBtn.addEventListener('click', () => { q.value = ''; runSearch(); q.focus(); });
