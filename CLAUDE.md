@@ -20,6 +20,7 @@
 
 1. `WISH` 읽고 싶은 책(버킷리스트) `['분류', '제목']`. 같은 분류끼리 묶여 보이고, 분류는 처음 나온 순서대로 놓인다. 새 책은 맨 아래에 붙인다.
 2. `READ` 읽은 책 `['읽은 날짜', '제목']`. 날짜는 `YYYY-MM-DD`. 새로 읽은 책은 맨 아래에 붙인다.
+   - 2027 계획(`witchveronica88/hanja`의 `2027/index.html`)의 달력도 이 `READ`를 읽어 ‘읽은 책’으로 보여 준다. `const READ = [`나 `['날짜', '제목'],` 모양을 바꾸면 그쪽 `LOGS`도 고친다.
 3. `BOOKS` 책 정보(author·genre·published·original·award·about). 제목은 1·2와 글자까지 똑같이 쓴다.
 4. `AUTHORS` 작가 정보(name·years·bio·works). 키는 `BOOKS`의 author와 똑같이 쓴다.
 
