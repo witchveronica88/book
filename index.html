@@ -54,7 +54,7 @@ const WISH = [
 
 /* ⑤ 읽고 싶은 책을 도서관에서 찾는 말 — '제목': { ask: '도서관에 적힌 제목 출판사' }
    책을 펼쳐 ‘도서관’을 누르면 이 말로 찾아서, 책을 가진 수원시 도서관을 그 자리에 보여 줍니다(지금 빌릴 수 없는 곳은 회색 줄긋기).
-   마지막 낱말이 출판사입니다. 낱말이 하나뿐이면 제목만으로 찾습니다. ①의 책에는 모두 넣습니다. */
+   마지막 낱말이 출판사입니다. 낱말이 하나뿐이면 제목만으로 찾습니다. 예전 판도 함께 찾으려면 ‘ | ’로 이어 적습니다. ①의 책에는 모두 넣습니다. */
 const FIND = {
   '제로 일기': { ask: '제로 일기 북엔드' },
   '나의 느슨한 기록 일지': { ask: '나의 느슨한 기록 일지 청림' },
@@ -75,7 +75,7 @@ const FIND = {
   '현재를 감각하는 자연 관찰 노트': { ask: '현재를 감각하는 자연 관찰 노트 갈라파고스' },
   '자연 관찰 일기 쓰기': { ask: '자연 관찰 일기 쓰기 김영사' },
   '탐험가의 스케치북': { ask: '탐험가의 스케치북 미술문화' },
-  '아티스트 웨이': { ask: '아티스트 웨이 30주년 위즈덤하우스' },
+  '아티스트 웨이': { ask: '아티스트 웨이 30주년 위즈덤하우스 | 아티스트 웨이 경당' },
   '별게 다 영감': { ask: '별게 다 영감 북스톤' },
 };
 
@@ -3302,8 +3302,10 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     // ask가 있으면 도서관의 상세 검색(제목 칸·출판사 칸)으로 찾는다. 상세 검색은 빈 칸까지 다 보내야 결과가 나온다
     const SUWON = '141025,141549,141572,141552,141093,141542,141550,141092,141537,141551,141301,141595,141596,141612,141085,141086,141087,141064,141138,341147,141107,141108,741159';
     const askParts = (ask) => { const cut = ask.lastIndexOf(' '); return cut < 0 ? [ask, ''] : [ask.slice(0, cut), ask.slice(cut + 1)]; };   // 마지막 낱말이 출판사
+    const askAll = (ask) => ask.split(' | ');   // 새 판과 예전 판을 함께 찾는 책은 ‘ | ’로 이어 적는다
     const suwonUrl = ({ word, ask }) => {
-      const [title, maker] = ask ? askParts(ask) : [];
+      const asks = ask ? askAll(ask).map(askParts).sort(([p], [q]) => p.length - q.length) : [];
+      const [title, maker] = asks.length > 1 ? [asks[0][0], ''] : asks[0] || [];   // 판이 여럿이면 가장 짧은 제목만으로 찾아서 모든 판이 나오게 한다
       return 'https://mob.suwonlib.go.kr/search?' + new URLSearchParams({
         historyChk: 'Y', ...(ask ? {
           isSearchType: 'detail', searchTitle: title, searchAuthor: '', searchPublisher: maker, searchIsbn: '', searchPubYearStart: '', searchPubYearEnd: '',
@@ -3358,22 +3360,25 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
         return found;
       } finally { clearTimeout(timer); }
     }
-    // 책을 가진 도서관을 가나다순으로 모은다: [이름, 지금 빌릴 수 있는 책(권마다 하나)]. 책 칸이 비어 있으면 지금은 빌릴 수 없는 곳. 제목과 출판사가 맞는 책만 센다
-    function holdLibs(list, ask, vols) {
-      const [title, maker] = askParts(ask).map(flat);
+    // 책을 가진 도서관을 가나다순으로 모은다: [이름, 지금 빌릴 수 있는 책(권마다 하나)]. 책 칸이 비어 있으면 지금은 빌릴 수 없는 곳. 제목과 출판사가 맞는 책만 센다.
+    // 새 판과 예전 판을 함께 찾는 책은 권 대신 나온 해마다 하나씩, 새것부터 놓는다
+    function holdLibs(list, asks, vols) {
+      const wants = asks.map((ask) => askParts(ask).map(flat)), byYear = asks.length > 1 && vols.length < 2;
       const out = [];   // 지금 빌릴 수 없는 책(대출 중, 예약한 사람을 기다림, 관내열람 …)
       const libs = new Map();   // 도서관 → 권 → 책(같은 책이 여러 권이면 청구기호가 가장 짧은 것 하나)
       list.forEach((x) => {
         const t = flat(plain(x.TITLE_INFO).replace(/^\s*[([][^)\]]*[)\]]|=[^:]*/g, ''));   // 제목 앞의 ‘(난생 처음 한번 들어보는)’, ‘(큰글자)’와 뒤에 붙은 ‘= 영어 제목’은 빼고 본다
-        if (!t.startsWith(title) || !flat(x.PUBLISHER).includes(maker)) return;
-        const v = vols.length > 1 ? Number((t.slice(title.length).match(/^\d+/) || [x.VOL_CODE])[0]) : 0;   // 제목에 권이 없으면 도서관이 따로 적은 권
-        if (!vols.includes(v)) return;
+        const want = wants.find(([title, maker]) => t.startsWith(title) && flat(x.PUBLISHER).includes(maker));
+        if (!want) return;
+        const v = byYear ? Number((plain(x.PUB_YEAR).match(/\d{4}/) || [0])[0])
+          : vols.length > 1 ? Number((t.slice(want[0].length).match(/^\d+/) || [x.VOL_CODE])[0]) : 0;   // 제목에 권이 없으면 도서관이 따로 적은 권
+        if (!byYear && !vols.includes(v)) return;
         const lib = libs.get(x.LIB_NAME) || new Map(), had = lib.get(v);
         libs.set(x.LIB_NAME, lib);
         if (x.LOAN_CODE !== 'OK') out.push(x);
         else if (!had || str(x.CALL_NO).length < str(had.CALL_NO).length) lib.set(v, x);
       });
-      const all = [...libs].sort(([p], [q]) => p.localeCompare(q, 'ko')).map(([name, books]) => [name, [...books].sort(([p], [q]) => p - q)]);
+      const all = [...libs].sort(([p], [q]) => p.localeCompare(q, 'ko')).map(([name, books]) => [name, [...books].sort(([p], [q]) => (byYear ? q - p : p - q))]);
       return { all, out };
     }
     // 도서관 이름 단추와, 누르면 나오는 그 도서관의 자료실·청구기호. 한 줄을 누르면 도서관 사이트의 그 책 화면이 열린다.
@@ -3383,7 +3388,7 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
       + '<div class="li" hidden>' + books.map(([v, x]) => {
         const url = outside(`https://mob.suwonlib.go.kr/detail/${encodeURIComponent(x.ISBN || 'undefined')}/${encodeURIComponent(x.BOOK_KEY)}`);
         const room = str(x.SHELF_LOC_GROUP).replace(/^\[[^\]]*\]\s*/, '');   // ‘[광교홍재]제1자료실’에서 앞의 도서관 이름은 뺀다
-        return `<a href="${esc(url)}"${tab(url)}>${v ? `<b>${v}권</b>` : ''}<span><span class="w">${esc(room)}</span><span class="w">${esc(x.CALL_NO)}</span></span>`
+        return `<a href="${esc(url)}"${tab(url)}>${v ? `<b>${v}${v > 999 ? '년' : '권'}</b>` : ''}<span><span class="w">${esc(room)}</span><span class="w">${esc(x.CALL_NO)}</span></span>`
           + '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>';
       }).join('') + '</div>');
     const libsHead = (k, off) => `<div class="lh"><p class="lk${off ? ' off' : ''}">${k}</p>`
@@ -3400,7 +3405,8 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
       const site = `<p class="store"><a href="${esc(btn.dataset.url)}"${tab(btn.dataset.url)}>도서관 사이트</a></p>`;   // 빌릴 곳이 없을 때(예약하러)와 연결이 안 될 때
       let html;
       try {
-        const { all, out } = holdLibs(await askLibs(btn.dataset.ask), btn.dataset.ask, vols), free = all.filter(([, books]) => books.length);
+        const asks = askAll(btn.dataset.ask), found = await Promise.all(asks.map(askLibs));
+        const { all, out } = holdLibs(found.flat(), asks, vols), free = all.filter(([, books]) => books.length);
         const both = vols.length > 1 && free.every(([, books]) => books.length === vols.length);   // 모두 1·2권이 다 있을 때만 제목에 ‘1·2권’
         // 대출 중이 아니라 그냥 ‘대출불가’인 책(관내열람, 파손, 정리 중)이 섞여 있으면 ‘전부 대출 중’이라고 하지 않는다
         const word = out.some((x) => x.LOAN_CODE === 'NOT_ALLOWED' || x.LOAN_CODE === 'BROKEN') ? '불가' : '중';
