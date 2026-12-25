@@ -23,6 +23,7 @@ try { const f = localStorage.getItem('book.fs'); if (f === '2' || f === '3') doc
    ② READ      읽은 책 ['읽은 날짜', '제목']. 날짜는 'YYYY-MM-DD'. 새로 읽은 책은 맨 아래에 붙입니다.
    ③ BOOKS     책 정보. 제목은 ①·②와 글자까지 똑같이 씁니다. 새 책은 맨 아래에 붙입니다.
    ④ AUTHORS   작가 정보. 이름(키)은 BOOKS의 author와 똑같이 씁니다.
+   ⑤ FIND      읽고 싶은 책을 수원시 도서관에서 찾을 때 쓰는 말. ① 바로 아래에 있습니다.
    모르는 칸은 '' 로 비워 둡니다. 지어내지 않습니다.
    ==================================================================== */
 
@@ -50,6 +51,33 @@ const WISH = [
   ['통찰·영감 기록', '아티스트 웨이'],
   ['통찰·영감 기록', '별게 다 영감'],
 ];
+
+/* ⑤ 읽고 싶은 책을 도서관에서 찾는 말 — '제목': { ask: '도서관에 적힌 제목 출판사' }
+   책을 펼쳐 ‘도서관’을 누르면 이 말로 찾아서, 책을 가진 수원시 도서관을 그 자리에 보여 줍니다(지금 빌릴 수 없는 곳은 회색 줄긋기).
+   마지막 낱말이 출판사입니다. 낱말이 하나뿐이면 제목만으로 찾습니다. ①의 책에는 모두 넣습니다. */
+const FIND = {
+  '제로 일기': { ask: '제로 일기 북엔드' },
+  '나의 느슨한 기록 일지': { ask: '나의 느슨한 기록 일지 청림' },
+  '괜찮은 오늘을 기록하고 싶어서': { ask: '괜찮은 오늘을 기록하고 싶어서 로그인' },
+  '좋아서 하는 기록': { ask: '좋아서 하는 기록 한빛라이프' },
+  '하오팅캘리의 슬기로운 기록생활': { ask: '하오팅캘리의 슬기로운 기록생활 21세기북스' },
+  '나의 일주일과 대화합니다': { ask: '나의 일주일과 대화합니다 휴머니스트' },
+  '인생이 두근거리는 노트의 마법': { ask: '노트의 마법 라이팅하우스' },
+  '파서블': { ask: '파서블' },
+  '어른을 위한 일기 쓰기': { ask: '어른을 위한 일기 쓰기 한언' },
+  '어른의 일기': { ask: '어른의 일기 카시오페아' },
+  '일기를 에세이로 바꾸는 법': { ask: '일기를 에세이로 바꾸는 법 위즈덤하우스' },
+  '모든 날 모든 순간, 내 마음의 기록법': { ask: '모든 날 모든 순간, 내 마음의 기록법 그래도봄' },
+  '거인의 노트': { ask: '거인의 노트 다산북스' },
+  '작은 수집, 스몰컬렉팅': { ask: '작은 수집, 스몰컬렉팅 휴머니스트' },
+  '일러스트레이터의 스케치북': { ask: '일러스트레이터의 스케치북 미술문화' },
+  'P. S. 데이스': { ask: 'P. S. 데이스 아트북스' },
+  '현재를 감각하는 자연 관찰 노트': { ask: '현재를 감각하는 자연 관찰 노트 갈라파고스' },
+  '자연 관찰 일기 쓰기': { ask: '자연 관찰 일기 쓰기 김영사' },
+  '탐험가의 스케치북': { ask: '탐험가의 스케치북 미술문화' },
+  '아티스트 웨이': { ask: '아티스트 웨이 30주년 위즈덤하우스' },
+  '별게 다 영감': { ask: '별게 다 영감 북스톤' },
+};
 
 /* ② 읽은 책 — ['읽은 날짜', '제목'] */
 const READ = [
@@ -2929,8 +2957,45 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .desc { margin: 0; }
 /* 책 찾기: 작은 아이콘(16px) + 짧은 이름을 한 줄로. 누르는 영역은 위아래로 44px */
 .store { display: flex; flex-wrap: wrap; column-gap: 16px; margin: -12px 0; font-size: var(--fs-s); line-height: 1.4; }
-.store a { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; color: var(--text); text-decoration: none; }
-@media (hover: hover) { .store a:hover { color: var(--accent); } }
+.store a, .store button { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; color: var(--text); text-decoration: none; }
+.store button { padding: 0; border: 0; background: none; }
+@media (hover: hover) { .store a:hover, .store button:hover { color: var(--accent); } }
+.store [aria-expanded="true"] { color: var(--accent); }
+/* 책을 가진 도서관: ‘도서관’을 누르면 책 찾기 바로 아래에 펼쳐진다 */
+.libs {
+  display: grid;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.libs, .li { scroll-margin-block: calc(84px + env(safe-area-inset-top, 0px)) calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); }
+.libs p { margin: 0; }
+.libs .store { margin: -12px 0; }
+.libs .store a { text-decoration: underline dotted var(--muted) 1px; text-underline-offset: 4px; }
+.lk { color: var(--accent); font-size: var(--fs-s); font-weight: 700; }
+.lk.off { color: var(--muted); }
+.lk span { color: var(--muted); font-weight: 400; }
+.lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.again { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 44px; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--fs-s); line-height: 1.4; }
+.again .i { flex: 0 0 auto; width: 16px; height: 16px; }
+@media (hover: hover) { .again:hover { color: var(--accent); } }
+.lv { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); grid-auto-flow: dense; margin: 10px 0 -8px; padding-top: 2px; overflow: hidden; font-size: var(--fs-s); }   /* 여섯 글자 이름이 들어가는 칸. dense: 편 칸(.li) 옆의 빈자리를 다음 이름들이 채워서, 편 칸이 늘 누른 이름의 줄 바로 아래에 온다 */
+.ln { position: relative; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent); font-size: inherit; line-height: 1.4; text-align: left; }   /* 위아래 8px: 긴 이름에 ‘1권만’이 붙어 두 줄이 되어도 가로줄·세모에 닿지 않게 */
+.ln::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; border-top: 1px solid var(--line); }
+.ln:last-of-type::before { width: 100vw; }   /* 마지막 줄에 이름이 한두 개뿐이어도 가로줄은 끝까지. 다른 이름까지 길게 그으면 겹친 줄이 두 겹으로 보인다 */
+.ln[aria-expanded="true"] span { font-weight: 700; }   /* 단추가 아니라 글자만 바꾼다: 단추를 바꾸면 태블릿 가로에서 그 칸의 가로줄만 한 점 어긋난다 */
+.ln[aria-expanded="true"] span::after { content: ""; position: absolute; bottom: 0; left: 12px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--accent-soft); }   /* 편 칸과 이어 주는 세모 */
+.ln:focus-visible { outline-offset: -2px; }
+.ln small { color: var(--muted); font-size: inherit; }
+.ln:disabled { color: var(--muted); }   /* 지금 빌릴 수 없는 도서관: 회색에 줄긋기. 줄은 이름이 읽히게 글자보다 연하게 */
+.ln:disabled span { opacity: .8; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 70%, transparent); }
+.li { grid-column: 1 / -1; margin-bottom: 12px; padding: 0 12px; border-radius: 8px; background: var(--accent-soft); }
+.li a { display: grid; grid-template-columns: auto minmax(0, 1fr) 16px; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; color: var(--text); line-height: 1.5; text-decoration: none; }
+.li a > :first-child:not(b) { grid-column: 1 / 3; }
+.li .i { width: 16px; height: 16px; color: var(--muted); }
+@media (hover: hover) { .li a:hover { color: var(--accent); } }
+.libs[aria-busy="true"] .lv { opacity: .5; }
+.libs .lv + .store { margin-top: -4px; }
 .store img { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 4px; background: #FFFFFF; object-fit: contain; }
 .empty { margin: 0; padding: 24px 16px; color: var(--muted); font-size: var(--fs-s); text-align: center; }
 
@@ -3066,6 +3131,7 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     border-radius: 16px;
     background: var(--card);
   }
+  .libs, .li { scroll-margin-block: 24px; }   /* 오른쪽 칸 안에서 움직이므로 위아래 여백만큼만 */
   #stats-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
   #stats-main > .tiles { grid-column: 1 / -1; }
   #stats-main > :nth-child(2) { grid-column: 1; grid-row: 2; }
@@ -3229,20 +3295,173 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     wish.forEach((x, i) => { Object.assign(x, { id: 'w' + (i + 1), year: 0, label: '' }); });
     groups.forEach((l) => l.forEach((x, i) => { x.n = i + 1; }));   // 번호는 분류마다 1부터
 
+    // 카카오톡 안에서는 도서관 사이트가 ‘플랫폼에 접속 중입니다’ 화면으로 막는다. 그때만 휴대폰 인터넷 앱으로 바로 연다
+    const KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
+    const outside = (url) => (KAKAO ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url) : url);
+    // 도서관 사이트가 검색 뒤 주소창에 남기는 온전한 주소. SUWON은 도서관 23곳의 번호이고, 비우면 권수와 쪽 번호가 틀리게 나온다.
+    // ask가 있으면 도서관의 상세 검색(제목 칸·출판사 칸)으로 찾는다. 상세 검색은 빈 칸까지 다 보내야 결과가 나온다
+    const SUWON = '141025,141549,141572,141552,141093,141542,141550,141092,141537,141551,141301,141595,141596,141612,141085,141086,141087,141064,141138,341147,141107,141108,741159';
+    const askParts = (ask) => { const cut = ask.lastIndexOf(' '); return cut < 0 ? [ask, ''] : [ask.slice(0, cut), ask.slice(cut + 1)]; };   // 마지막 낱말이 출판사
+    const suwonUrl = ({ word, ask }) => {
+      const [title, maker] = ask ? askParts(ask) : [];
+      return 'https://mob.suwonlib.go.kr/search?' + new URLSearchParams({
+        historyChk: 'Y', ...(ask ? {
+          isSearchType: 'detail', searchTitle: title, searchAuthor: '', searchPublisher: maker, searchIsbn: '', searchPubYearStart: '', searchPubYearEnd: '',
+          searchShelf: '', searchRegNo: '', searchKeyword: '', history_categoryDepth3: '', history_categoryDepth2: '', history_categoryDepth1: '',
+          history_kdcSection: '', history_kdcDivision: '', history_kdc: '', innerSearchTxt: '', keywordSearch: false,
+        } : { isSearchType: 'normal', searchTxt: word }), kCid: '', kdcValue: '', searchKind: 'book', manageCode: SUWON,
+        isInnerSearch: 'F', displayNo: 10, orderbyItem: 'ACCURACY_SORT', orderby: 'DESC', pageNo: 1, history_selectSort: 0,
+      });
+    };
+    // rel="noopener"를 빼면 도서관 화면의 단추가 모두 눌리지 않는다
+    const tab = (url) => (url.startsWith('http') ? ' target="_blank" rel="noopener"' : '');
     // 책 찾기 버튼: 교보문고·수원시 도서관(수원시 전체 도서관 소장 검색)은 ‘제목 작가’, 밀리의서재·리디북스는 제목으로 찾음.
     // 작가가 여럿(‘휴 루이스-존스·카리 허버트’)이면 첫 사람만 넣음. 아이콘은 assets/icons/
+    // 읽고 싶은 책의 ‘도서관’은 링크가 아니라 책을 가진 도서관을 그 자리에 보여 주는 단추(⑤ FIND에 있는 책)
+    const FINDS = typeof FIND === 'undefined' ? {} : FIND, findKey = index(FINDS);
     const STORES = [
       ['kyobo', '교보', '교보문고', (t, a) => 'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent([t, a].filter(Boolean).join(' ')) + '&gbCode=TOT&target=total'],
-      ['suwon', '도서관', '수원시 도서관', (t, a) => 'https://mob.suwonlib.go.kr/search?searchWord=' + encodeURIComponent([t, a].filter(Boolean).join(' '))],
+      ['suwon', '도서관', '수원시 도서관', (t, a, ask) => outside(suwonUrl({ word: [t, a].filter(Boolean).join(' '), ask }))],
       ['millie', '밀리', '밀리의서재', (t) => 'https://www.millie.co.kr/v3/search/result/' + encodeURIComponent(t)],
       ['ridi', '리디', '리디북스', (t) => 'https://ridibooks.com/search?q=' + encodeURIComponent(t)],
     ];
     const store = (b) => {
       const t = b.t.replace(/:/g, ' ').replace(/\s+/g, ' ');
       const a = b.au.split(/[·,]/)[0].trim();
-      return '<p class="store">' + STORES.map(([id, t1, full, url]) => `<a href="${esc(url(t, a))}" target="_blank" rel="noopener" title="${full}" aria-label="${full}">`
-        + `<img src="assets/icons/${id}.png" alt="" width="16" height="16" loading="lazy">${t1}</a>`).join('') + '</p>';
+      const ask = b.wish && (FINDS[findKey.get(key(b.t))] || {}).ask;
+      return '<p class="store">' + STORES.map(([id, t1, full, link]) => {
+        const url = link(t, a, ask), inner = `<img src="assets/icons/${id}.png" alt="" width="16" height="16" loading="lazy">${t1}`;
+        return ask && id === 'suwon'
+          ? `<button type="button" data-ask="${esc(ask)}" data-t="${esc(b.t)}" data-url="${esc(url)}" aria-expanded="false" title="${full}" aria-label="${full}">${inner}</button>`
+          : `<a href="${esc(url)}"${tab(url)} title="${full}" aria-label="${full}">${inner}</a>`;
+      }).join('') + '</p>';
     };
+
+    /* ‘도서관’(data-ask)을 누르면 그때 수원시 도서관에 물어보고, 책을 가진 도서관을 바로 아래에 보여 준다(지금 빌릴 수 없는 곳은 회색 줄긋기).
+       접었다 다시 펴면 방금 찾은 것을 그대로 보여 주고, ‘새로고침’을 누르거나 10분이 지나면 새로 물어본다 */
+    const plain = (s) => str(s).replace(/<[^>]*>/g, ''), flat = (s) => plain(s).replace(/[^0-9a-z가-힣]/gi, '').toLowerCase();
+    async function askLibs(ask) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+      try {
+        const found = [];
+        for (let page = 1, all = 1; found.length < all && page <= 4; page += 1) {   // 한 번에 50권까지 준다
+          const body = new URL(suwonUrl({ ask })).searchParams;
+          body.set('displayNo', 50);
+          body.set('pageNo', page);
+          const res = await fetch('https://mob.suwonlib.go.kr/getSearchResult/detail', { method: 'POST', body, cache: 'no-store', signal: stop.signal });
+          const r = (await res.json()).SEARCH_RESULT;
+          const list = r.SEARCH_LIST || [];
+          if (!list.length) break;
+          found.push(...list);
+          all = r.SEARCH_COUNT;
+        }
+        return found;
+      } finally { clearTimeout(timer); }
+    }
+    // 책을 가진 도서관을 가나다순으로 모은다: [이름, 지금 빌릴 수 있는 책(권마다 하나)]. 책 칸이 비어 있으면 지금은 빌릴 수 없는 곳. 제목과 출판사가 맞는 책만 센다
+    function holdLibs(list, ask, vols) {
+      const [title, maker] = askParts(ask).map(flat);
+      const out = [];   // 지금 빌릴 수 없는 책(대출 중, 예약한 사람을 기다림, 관내열람 …)
+      const libs = new Map();   // 도서관 → 권 → 책(같은 책이 여러 권이면 청구기호가 가장 짧은 것 하나)
+      list.forEach((x) => {
+        const t = flat(plain(x.TITLE_INFO).replace(/^\s*[([][^)\]]*[)\]]|=[^:]*/g, ''));   // 제목 앞의 ‘(난생 처음 한번 들어보는)’, ‘(큰글자)’와 뒤에 붙은 ‘= 영어 제목’은 빼고 본다
+        if (!t.startsWith(title) || !flat(x.PUBLISHER).includes(maker)) return;
+        const v = vols.length > 1 ? Number((t.slice(title.length).match(/^\d+/) || [x.VOL_CODE])[0]) : 0;   // 제목에 권이 없으면 도서관이 따로 적은 권
+        if (!vols.includes(v)) return;
+        const lib = libs.get(x.LIB_NAME) || new Map(), had = lib.get(v);
+        libs.set(x.LIB_NAME, lib);
+        if (x.LOAN_CODE !== 'OK') out.push(x);
+        else if (!had || str(x.CALL_NO).length < str(had.CALL_NO).length) lib.set(v, x);
+      });
+      const all = [...libs].sort(([p], [q]) => p.localeCompare(q, 'ko')).map(([name, books]) => [name, [...books].sort(([p], [q]) => p - q)]);
+      return { all, out };
+    }
+    // 도서관 이름 단추와, 누르면 나오는 그 도서관의 자료실·청구기호. 한 줄을 누르면 도서관 사이트의 그 책 화면이 열린다.
+    // 지금 빌릴 수 없는 도서관은 회색 이름에 줄을 긋고 눌리지 않게 한다. 1·2권 가운데 하나만 있으면 이름 옆에 ‘1권만’
+    const libHtml = ([name, books], vols) => (!books.length ? `<button type="button" class="ln" disabled><span>${esc(name)}</span></button>`
+      : `<button type="button" class="ln" data-lib="${esc(name)}" aria-expanded="false"><span>${esc(name)}</span>${books.length < vols.length ? ` <small>${books.map(([v]) => v).join('·')}권만</small>` : ''}</button>`
+      + '<div class="li" hidden>' + books.map(([v, x]) => {
+        const url = outside(`https://mob.suwonlib.go.kr/detail/${encodeURIComponent(x.ISBN || 'undefined')}/${encodeURIComponent(x.BOOK_KEY)}`);
+        const room = str(x.SHELF_LOC_GROUP).replace(/^\[[^\]]*\]\s*/, '');   // ‘[광교홍재]제1자료실’에서 앞의 도서관 이름은 뺀다
+        return `<a href="${esc(url)}"${tab(url)}>${v ? `<b>${v}권</b>` : ''}<span><span class="w">${esc(room)}</span><span class="w">${esc(x.CALL_NO)}</span></span>`
+          + '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>';
+      }).join('') + '</div>');
+    const libsHead = (k, off) => `<div class="lh"><p class="lk${off ? ' off' : ''}">${k}</p>`
+      + '<button type="button" class="again"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 1 0-1.9 5.6"/><path d="M20.5 6v5.5H15"/></svg><span>새로고침</span></button></div>';
+    async function loadLibs(box) {
+      if (box._busy) return;
+      box._busy = true;
+      box.setAttribute('aria-busy', 'true');
+      const btn = box.previousElementSibling.querySelector('[data-ask]');
+      const again = box.querySelector('.again span');
+      if (again) again.textContent = '찾는 중'; else box.innerHTML = '<p class="lk off">찾는 중</p>';
+      const range = btn.dataset.t.match(/(\d+)~(\d+)$/);   // ‘양철북 1~2’는 1권과 2권을 함께 본다
+      const vols = range ? Array.from({ length: range[2] - range[1] + 1 }, (_, i) => Number(range[1]) + i) : [0];
+      const site = `<p class="store"><a href="${esc(btn.dataset.url)}"${tab(btn.dataset.url)}>도서관 사이트</a></p>`;   // 빌릴 곳이 없을 때(예약하러)와 연결이 안 될 때
+      let html;
+      try {
+        const { all, out } = holdLibs(await askLibs(btn.dataset.ask), btn.dataset.ask, vols), free = all.filter(([, books]) => books.length);
+        const both = vols.length > 1 && free.every(([, books]) => books.length === vols.length);   // 모두 1·2권이 다 있을 때만 제목에 ‘1·2권’
+        // 대출 중이 아니라 그냥 ‘대출불가’인 책(관내열람, 파손, 정리 중)이 섞여 있으면 ‘전부 대출 중’이라고 하지 않는다
+        const word = out.some((x) => x.LOAN_CODE === 'NOT_ALLOWED' || x.LOAN_CODE === 'BROKEN') ? '불가' : '중';
+        const head = free.length ? `지금 ${both ? vols.join('·') + '권 ' : ''}대출 가능 <span>${free.length}곳</span>`
+          : all.length ? `${all.length}개 도서관 ${out.length}권 전부\u00a0대출\u00a0${word}` : '소장 도서관 없음';
+        html = libsHead(head, !free.length) + (all.length ? `<div class="lv">${all.map((l) => libHtml(l, vols)).join('')}</div>` : '') + (free.length ? '' : site);
+        box.dataset.at = Date.now();
+      } catch (e) {
+        html = libsHead('불러오지 못함', true) + site;
+        delete box.dataset.at;
+      }
+      const held = box.contains(document.activeElement), was = box.querySelector('.ln[aria-expanded="true"]');
+      box.innerHTML = html;
+      const same = was && [...box.querySelectorAll('.ln')].find((b) => b.dataset.lib === was.dataset.lib);   // 그사이 빌려 갔으면 눌리지 않는 이름이 되어 접힌다
+      if (same) openLib(same);
+      box._busy = false;
+      box.removeAttribute('aria-busy');
+      if (held) box.querySelector('.again').focus({ preventScroll: true });
+      requestAnimationFrame(() => revealLibs(box));
+    }
+    // 아래 탭에 가려지면 보일 만큼만 화면을 올린다. 그사이 접었거나 다른 곳을 보고 있으면 그대로 둔다
+    const reveal = (el) => el.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    function revealLibs(box) {
+      const y = box.previousElementSibling.getBoundingClientRect().top;
+      if (!box.hidden && y > 0 && y < window.innerHeight) reveal(box);
+    }
+    // 도서관 이름을 누르면 그 이름이 있는 줄 바로 아래에 편다(자리는 .lv가 잡는다). 한 번에 한 곳만 펴고, 다시 누르면 접는다
+    function openLib(btn) {
+      const info = btn.getAttribute('aria-expanded') === 'true' ? null : btn.nextElementSibling, box = btn.closest('.libs');
+      box.querySelectorAll('.ln:not(:disabled)').forEach((b) => b.setAttribute('aria-expanded', String(!!info && b === btn)));
+      box.querySelectorAll('.li').forEach((d) => { d.hidden = d !== info; });
+      return info;
+    }
+    function toggleLibs(row, open) {
+      let box = row.nextElementSibling;
+      if (!box || !box.classList.contains('libs')) {
+        box = document.createElement('div');
+        box.className = 'libs';
+        box.setAttribute('aria-live', 'polite');
+        row.after(box);
+      }
+      row.querySelector('[data-ask]').setAttribute('aria-expanded', String(open));
+      box.hidden = !open;
+      if (!open) return;
+      if (!(Date.now() - box.dataset.at < 600000) && !box._busy) { box.innerHTML = ''; loadLibs(box); }
+      revealLibs(box);
+    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ask]'), again = e.target.closest('.again'), lib = e.target.closest('.ln:not(:disabled)');
+      if (btn) toggleLibs(btn.closest('.store'), btn.getAttribute('aria-expanded') !== 'true');
+      if (again) loadLibs(again.closest('.libs'));
+      if (lib) {
+        const y = lib.getBoundingClientRect().top, info = openLib(lib), pane = lib.closest('.body');
+        (getComputedStyle(pane).position === 'fixed' ? pane : window).scrollBy(0, lib.getBoundingClientRect().top - y);   // 위에서 다른 곳이 접혀도 누른 이름은 제자리에(태블릿 가로는 오른쪽 칸을 움직인다)
+        if (info) requestAnimationFrame(() => reveal(info));
+      }
+    });
+    // 화면을 오래 덮어 두었다가 다시 보면 지난 정보이므로 접는다(10분)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) document.querySelectorAll('.libs:not([hidden])').forEach((box) => { if (Date.now() - box.dataset.at > 600000) toggleLibs(box.previousElementSibling, false); });
+    });
     const years = (p) => (p.years ? `<span class="py">${esc(p.years)}</span>` : '');
     function personDl(p) {
       let rows = `<div><dt>${esc(p.label)}</dt><dd><b class="pn">${esc(p.name)}</b>${years(p)}<span class="pb">${glue(p.bio)}</span></dd></div>`;
@@ -3394,6 +3613,8 @@ tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
     if (c.id) { c.dataset.ref = c.id; c.removeAttribute('id'); }
     const rd = c.querySelector('.rd');
     if (rd) rd.textContent = el.closest('.year-panel').dataset.year + '.' + rd.textContent;   // 여러 해가 섞여 나오므로 연도를 붙인다
+    c.querySelectorAll('.libs').forEach((x) => x.remove());   // 도서관 목록은 접은 채로 시작한다
+    c.querySelectorAll('[data-ask]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
     return c;
   }
   function clearSearch() {
